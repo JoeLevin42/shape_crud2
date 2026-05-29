@@ -5,16 +5,38 @@ from shape import Shape
 from circle import Circle
 from square import Square
 from rectangle import Rectangle
+from logger_config import log_costume_file_logger
 
+logger = log_costume_file_logger()
 
 class ShapeManager:
-
+    """
+    This class is manging all the changes of the shapes CRUD - create read update delete
+    everything goes throught here
+    """
     def __init__(self):
+        """
+        All the attribues here is loaded first every time the program starts 
+        """
         self.shapes = []
         self.shape_archive = {"circle":Circle,"square":Square,"rectangle":Rectangle}
         self.load_from_json()
 
     def create_shape(self, shape_name , *params):
+        """Create shape
+
+        This method is creating new shape , checking if the shape have class to for create instance of
+        this calss , the calsses is saved in shape_archive the user enters the shape name and first
+        there is a check if shapes exist if yes its creating the instance from this class taking the params
+        that can be one or more 
+
+        Args:
+            shape_name (str): the shape name 
+            *params (int or float) : the parm for the shape can be one or more
+
+        Raises:
+            ValueError : If the user enterd non exist type
+        """
         target_class = self.shape_archive.get(shape_name)
 
         if target_class is None:
@@ -33,7 +55,7 @@ class ShapeManager:
 
         # 2. Loop through the living objects
         for shape in self.shapes:
-            # 3. Get the base dictionary (id, shape_type, radius/width, etc.)
+            # 3. Get the base dictionary (id, shape_type, radius/width,)
             shape_data = shape.to_dict()
 
             # 4. Calculate  and add the area and perimeter
