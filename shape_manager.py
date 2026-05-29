@@ -40,6 +40,7 @@ class ShapeManager:
         target_class = self.shape_archive.get(shape_name)
 
         if target_class is None:
+            logger.error(f"Failed to create shape. Unknown type requested: '{shape_name}'")
             raise ValueError("There isnt kind of type")
         
         #this is addint the object to the list of the shapes
@@ -48,7 +49,7 @@ class ShapeManager:
 
         #This is saving the living object to json as dict
         self.save_to_json()
-        
+        logger.info(f"Successfully created a new '{shape_name}' with ID {new_obj.id}")
 
     def get_all_shapes(self):
         expanded_shapes_list = []
@@ -76,10 +77,12 @@ class ShapeManager:
                     shape.update_data(*new_data)
 
                     self.save_to_json()
+                    logger.info(f"Shape ID {shape_id} updated successfully!")
                     print(f"Shape ID {shape_id} updated successfully!")
                     return
             
             print("Shape not found.")
+            logger.warning(f"Update failed: Shape ID {shape_id} not found.")
 
     def delete_shape(self, shape_id):
         for shape in self.shapes:
@@ -90,8 +93,9 @@ class ShapeManager:
                 self.save_to_json()
                 
                 print(f"Shape ID {shape_id} has been successfully deleted!")
+                logger.info(f"Shape ID {shape_id} has been successfully deleted!")
                 return
-                  
+        logger.warning(f"Delete failed: Shape ID {shape_id} was not found.")         
         print(f"Error: Shape with ID {shape_id} was not found.")
     
     def save_to_json(self):
@@ -99,11 +103,12 @@ class ShapeManager:
 
         with open("shapes.json","w",encoding="utf-8") as js:
             json.dump(list_shape_dict , js , indent= 4)
-
+        logger.debug(f"Saved {len(self.shapes)} shapes to shapes.json")
         
     def load_from_json(self):
         if not os.path.exists("shapes.json"):
-            return # Exit silently if it is the first time running the program
+            logger.info("No shapes.json file found. Starting with an empty database.")
+            return  
 
         # 2. Extract the text from the file
         with open("shapes.json", "r", encoding="utf-8") as file:
@@ -148,3 +153,4 @@ class ShapeManager:
 
             if highest_id >= Shape.counter:
                 Shape.counter = highest_id + 1
+            logger.info(f"Successfully loaded {len(self.shapes)} shapes from memory.")
