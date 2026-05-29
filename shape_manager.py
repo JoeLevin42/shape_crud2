@@ -1,5 +1,5 @@
 
-
+import os
 import json
 from shape import Shape
 from circle import Circle
@@ -11,37 +11,118 @@ class ShapeManager:
 
     def __init__(self):
         self.shapes = []
-        self.load_from_json()
         self.shape_archive = {"circle":Circle,"square":Square,"rectangle":Rectangle}
+        self.load_from_json()
 
     def create_shape(self, shape_name , *params):
-        target_class = self.archive.get(shape_name)
+        target_class = self.shape_archive.get(shape_name)
 
         if target_class is None:
             raise ValueError("There isnt kind of type")
         
         #this is addint the object to the list of the shapes
         new_obj = target_class(*params)
-        self.shape.append(new_obj)
+        self.shapes.append(new_obj)
 
         #This is saving the living object to json as dict
         self.save_to_json()
         
 
     def get_all_shapes(self):
-        pass
+        expanded_shapes_list = []
 
-    def update_shape(self, shape_id, new_data):
-        pass
+        # 2. Loop through the living objects
+        for shape in self.shapes:
+            # 3. Get the base dictionary (id, shape_type, radius/width, etc.)
+            shape_data = shape.to_dict()
+
+            # 4. Calculate  and add the area and perimeter
+            shape_data["area"] = shape.get_area()
+            shape_data["perimeter"] = shape.get_perimeter()
+
+            # 5. Append the finished dictionary to our list
+            expanded_shapes_list.append(shape_data)
+
+        # 6. Return the full list to the user
+        return expanded_shapes_list
+
+    def update_shape(self, shape_id, *new_data):
+
+            for shape in self.shapes:
+                if shape.id == shape_id:
+
+                    shape.update_data(*new_data)
+
+                    self.save_to_json()
+                    print(f"Shape ID {shape_id} updated successfully!")
+                    return
+            
+            print("Shape not found.")
 
     def delete_shape(self, shape_id):
-        pass
-
+        for shape in self.shapes:
+            if shape.id == shape_id:
+            
+                self.shapes.remove(shape)
+                
+                self.save_to_json()
+                
+                print(f"Shape ID {shape_id} has been successfully deleted!")
+                return
+                  
+        print(f"Error: Shape with ID {shape_id} was not found.")
+    
     def save_to_json(self):
-        list_shape_dict = [obj.__dict__ for obj in self.shapes]
+        list_shape_dict = [obj.to_dict() for obj in self.shapes]
 
-        with open("shapes.json","a",encoding="utf-8") as js:
+        with open("shapes.json","w",encoding="utf-8") as js:
             json.dump(list_shape_dict , js , indent= 4)
 
         
-        
+    def load_from_json(self):
+        if not os.path.exists("shapes.json"):
+            return # Exit silently if it is the first time running the program
+
+        # 2. Extract the text from the file
+        with open("shapes.json", "r", encoding="utf-8") as file:
+            content = file.read()
+            # If the file exists but is completely empty, exit silently
+            if not content: 
+                return
+            
+            # Convert the JSON string back into a list of dictionaries
+            list_shape_dict = json.loads(content)
+
+            highest_id = 0 # We use this to track the ID numbers
+
+            # 3. Reconstruct each object
+            for item in list_shape_dict:
+                
+                # Pop out the base variables so they don't get passed into **kwargs
+                # Note: Adjust the string key if you used "type" instead of "shape_type"
+                shape_type = item.pop("shape_type", None) 
+                shape_id = item.pop("id", None)
+
+                # Look up the correct class from your brilliant archive!
+                target_class = self.shape_archive.get(shape_type)
+                
+                if target_class is None:
+                    print(f"Warning: Unknown shape type '{shape_type}' found in JSON. Skipping.")
+                    continue
+
+                # Instantiat the object using the remaining dictionary keys
+                # The **item automatically unpacks the radius, width, height, etc.
+                new_shape = target_class(**item)
+                
+                # Restore the original identity
+                new_shape.id = shape_id
+                
+                # Append it to the living memory list
+                self.shapes.append(new_shape)
+
+                # Keep track of the highest ID we encounter 
+                if shape_id > highest_id:
+                    highest_id = shape_id
+
+            if highest_id >= Shape.counter:
+                Shape.counter = highest_id + 1
