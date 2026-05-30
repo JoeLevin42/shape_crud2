@@ -52,6 +52,15 @@ class ShapeManager:
         logger.info(f"Successfully created a new '{shape_name}' with ID {new_obj.id}")
 
     def get_all_shapes(self):
+        """Returns the shape list 
+
+        This method is taking all the shapes from the shape list that loads from th json file
+        and reutnrs the shapes converting them to dicts and adding the methods of get area and 
+        perimeter
+
+        Returns:
+            expanded_shapes_list (list of dict) : list of all the shapes dicts + the calculation of area and perimeter
+       """
         expanded_shapes_list = []
 
         # 2. Loop through the living objects
@@ -85,6 +94,13 @@ class ShapeManager:
             logger.warning(f"Update failed: Shape ID {shape_id} not found.")
 
     def delete_shape(self, shape_id):
+        """Deletes shape by id
+
+        This method is searching the shape dict by the id and then removing him and saving to json
+
+        Args:
+            shape_id (int or str) : the id of the shape dict or object        
+        """
         for shape in self.shapes:
             if shape.id == shape_id:
             
@@ -99,6 +115,11 @@ class ShapeManager:
         print(f"Error: Shape with ID {shape_id} was not found.")
     
     def save_to_json(self):
+        """Saving to json
+
+        This method is taking the list of the objects convering them into dict and saving them
+        to json file format
+        """
         list_shape_dict = [obj.to_dict() for obj in self.shapes]
 
         with open("shapes.json","w",encoding="utf-8") as js:
@@ -106,6 +127,12 @@ class ShapeManager:
         logger.debug(f"Saved {len(self.shapes)} shapes to shapes.json")
         
     def load_from_json(self):
+        """Loading from json
+
+        This method is loading the dicts from json setting the right id by the shape 
+        and then loading them as dicts and then convering them to objects and adding 
+        the objects to the list objects , (self.shapes)
+        """
         if not os.path.exists("shapes.json"):
             logger.info("No shapes.json file found. Starting with an empty database.")
             return  
