@@ -1,14 +1,22 @@
 [
     {
+        "id": 1,
+        "shape_type": "circle",
+        "radius": 3
+    },
+    {
         "id": 2,
         "shape_type": "circle",
         "radius": 3
     },
     {
         "id": 3,
-        "shape_type": "rectangle",
-        "lenght": 5,
-        "width": 6,
-        "height": 6
+        "shape_type": "circle",
+        "radius": 3
+    },
+    {
+        "id": 4,
+        "shape_type": "circle",
+        "radius": 3
     }
 ]

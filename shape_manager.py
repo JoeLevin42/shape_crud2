@@ -32,7 +32,7 @@ class ShapeManager:
 
         Args:
             shape_name (str): the shape name 
-            *params (int or float) : the parm for the shape can be one or more
+            *params (int or float) : the param for the shape can be one or more number
 
         Raises:
             ValueError : If the user enterd non exist type
@@ -40,7 +40,7 @@ class ShapeManager:
         target_class = self.shape_archive.get(shape_name)
 
         if target_class is None:
-            logger.error(f"Failed to create shape. Unknown type requested: '{shape_name}'")
+            logger.error(f"Failed to create shape. Unknown type requested: {shape_name}")
             raise ValueError("There isnt kind of type")
         
         #this is addint the object to the list of the shapes
@@ -59,7 +59,7 @@ class ShapeManager:
         perimeter
 
         Returns:
-            expanded_shapes_list (list of dict) : list of all the shapes dicts + the calculation of area and perimeter
+            expanded_shapes_list (list[dict]) : list of all the shapes dicts + the calculation of area and perimeter
        """
         expanded_shapes_list = []
 
@@ -151,13 +151,10 @@ class ShapeManager:
 
             # 3. Reconstruct each object
             for item in list_shape_dict:
-                
-                # Pop out the base variables so they don't get passed into **kwargs
-                # Note: Adjust the string key if you used "type" instead of "shape_type"
+            
                 shape_type = item.pop("shape_type", None) 
                 shape_id = item.pop("id", None)
 
-                # Look up the correct class from your brilliant archive!
                 target_class = self.shape_archive.get(shape_type)
                 
                 if target_class is None:
@@ -165,7 +162,7 @@ class ShapeManager:
                     continue
 
                 # Instantiat the object using the remaining dictionary keys
-                # The **item automatically unpacks the radius, width, height, etc.
+                # The *item automatically unpacks the radius, width, lenght
                 new_shape = target_class(**item)
                 
                 # Restore the original identity
@@ -181,3 +178,11 @@ class ShapeManager:
             if highest_id >= Shape.counter:
                 Shape.counter = highest_id + 1
             logger.info(f"Successfully loaded {len(self.shapes)} shapes from memory.")
+
+    def convert_shapes_to_dict(self):
+        list_of_dicts = []
+        for shape in self.shapes:
+            list_of_dicts.append(shape.__dict__.copy())
+        
+        return list_of_dicts
+

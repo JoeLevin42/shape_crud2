@@ -8,7 +8,6 @@ class Circle(Shape):
         super().__init__("circle")
         self.radius = radius
 
-
     def get_area(self):
         return (self.radius**2) * 3.14159
 
